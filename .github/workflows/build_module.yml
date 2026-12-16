@@ -1,0 +1,23 @@
+name: Build RedFox Moto Tweaks KSU Module
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build-module:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch fresh adblock hosts
+        run: |
+          H="raw.githubusercontent."com
+          curl -sL "https://$H/StevenBlack/hosts/master/hosts" -o system/etc/hosts
+      - name: Pack KernelSU Next ZIP
+        run: |
+          ZIP_NAME="RedFox-Moto-Tweaks-cuscoi-KSU-v1.0.0-${{ github.run_number }}.zip"
+          zip -r9 "$ZIP_NAME" META-INF module.prop system.prop service.sh system
+          gh release create "v1.0.0-${{ github.run_number }}" "$ZIP_NAME" --title "RedFox Moto Tweaks (cuscoi) — v1.0.0-#${{ github.run_number }}" --notes "Системлесс-модуль для KernelSU Next (Motorola Edge 50 Fusion / cuscoi): принудительные 144 Гц во всех приложениях, системный блокировщик рекламы (hosts) и базовые свойства для банковских приложений." --prerelease
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
